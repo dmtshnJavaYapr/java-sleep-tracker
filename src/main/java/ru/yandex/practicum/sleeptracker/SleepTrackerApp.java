@@ -8,12 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import ru.yandex.practicum.sleeptracker.analysis.AverageSessionDuration;
-import ru.yandex.practicum.sleeptracker.analysis.BadSessionsCount;
-import ru.yandex.practicum.sleeptracker.analysis.MaximumSessionDuration;
-import ru.yandex.practicum.sleeptracker.analysis.MinimumSessionDuration;
-import ru.yandex.practicum.sleeptracker.analysis.SessionsCount;
-import ru.yandex.practicum.sleeptracker.analysis.SleepType;
+
+import ru.yandex.practicum.sleeptracker.analysis.*;
 
 /** Reads sleep sessions from a log and prints analysis results. */
 public class SleepTrackerApp {
@@ -25,7 +21,9 @@ public class SleepTrackerApp {
           new MaximumSessionDuration(),
           new AverageSessionDuration(),
           new BadSessionsCount(),
+          new TotalSleeplessNights(),
           new SleepType());
+
 
   /** Runs the analysis for the supplied log path or the default log. */
   public static void main(String[] args) {

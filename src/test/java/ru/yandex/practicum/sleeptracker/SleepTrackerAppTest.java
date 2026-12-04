@@ -18,7 +18,6 @@ import ru.yandex.practicum.sleeptracker.analysis.SessionsCount;
 import ru.yandex.practicum.sleeptracker.analysis.SleepType;
 import ru.yandex.practicum.sleeptracker.analysis.TotalSleeplessNights;
 
-/** Tests sleep log analysis using sample sessions. */
 public class SleepTrackerAppTest {
 
   static List<SleepSession> sleepLog;
@@ -94,30 +93,21 @@ public class SleepTrackerAppTest {
   }
 
   @Test
-  void countsOverlapAfterMidnight() {
-    Assertions.assertEquals(1, countNightOverlaps("2026-10-13T23:00", "2026-10-14T02:00"));
+  void shouldBeZeroForOverlapMidnight() {
+    Assertions.assertEquals(0, countNightOverlaps("2026-10-13T23:00", "2026-10-14T02:00"));
   }
 
   @Test
-  void countsOverlapBeforeSixOnTheSameDay() {
-    Assertions.assertEquals(1, countNightOverlaps("2026-10-14T05:00", "2026-10-14T07:00"));
+  void shouldBeZeroOverlapBeforeSixOnTheSameDay() {
+    Assertions.assertEquals(0, countNightOverlaps("2026-10-14T05:00", "2026-10-14T07:00"));
   }
 
   @Test
-  void excludesSessionsThatOnlyTouchTheNightWindow() {
-    Assertions.assertEquals(0, countNightOverlaps("2026-10-13T23:00", "2026-10-14T00:00"));
-    Assertions.assertEquals(0, countNightOverlaps("2026-10-14T06:00", "2026-10-14T07:00"));
+  void shouldBeConsiderNightsSleeplessIfTheyWillNotCrossMidnightOrSixAM() {
+    Assertions.assertEquals(1, countNightOverlaps("2026-10-13T23:00", "2026-10-14T00:00"));
+    Assertions.assertEquals(1, countNightOverlaps("2026-10-14T06:00", "2026-10-14T07:00"));
   }
 
-  @Test
-  void excludesSessionsWithoutPositiveDuration() {
-    Assertions.assertEquals(0, countNightOverlaps("2026-10-14T02:00", "2026-10-14T02:00"));
-    Assertions.assertEquals(0, countNightOverlaps("2026-10-14T03:00", "2026-10-14T02:00"));
-  }
-
-  // этот метод предложила сделать ИИшка, чтобы проще было проводить тесты. Последние два теста тоже
-  // дело рук ИИ
-  // Пока тесты, самое бесячее. Когда дело доходит до несколько однообразных штук, делегирую чатику
   private int countNightOverlaps(String start, String end) {
     SleepSession session =
         new SleepSession(LocalDateTime.parse(start), LocalDateTime.parse(end), SleepQuality.NORMAL);

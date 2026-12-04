@@ -12,23 +12,19 @@ public class TotalSleeplessNights implements Function<List<SleepSession>, SleepA
   @Override
   public SleepAnalysisResult apply(List<SleepSession> sleepSessions) {
 
-    long sleepnessNightsCount =
-        sleepSessions.stream().filter(TotalSleeplessNights::isSleeplessNight).count();
+    int sleeplessNightsCount =
+            (int) sleepSessions.stream().filter(TotalSleeplessNights::isSleeplessNight).count();
 
-    return new SleepAnalysisResult("Кол-во бессонных ночей", (int) sleepnessNightsCount);
+    return new SleepAnalysisResult("Кол-во бессонных ночей", sleeplessNightsCount);
   }
 
-  /** Checks whether the session qualifies as a sleepless night. */
   public static boolean isSleeplessNight(SleepSession sleepSession) {
-    if (!sleepSession.start.isBefore(sleepSession.end)) {
-      return false;
-    }
 
     LocalDateTime nightStart = sleepSession.start.toLocalDate().atStartOfDay();
     if (!sleepSession.start.isBefore(nightStart.plusHours(6))) {
       nightStart = nightStart.plusDays(1);
     }
 
-    return sleepSession.end.isAfter(nightStart);
+    return !sleepSession.end.isAfter(nightStart);
   }
 }

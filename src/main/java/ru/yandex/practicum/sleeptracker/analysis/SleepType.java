@@ -10,14 +10,19 @@ import ru.yandex.practicum.sleeptracker.SleepSession;
 
 /** Determines the dominant chronotype from sleep sessions. */
 public class SleepType implements Function<List<SleepSession>, SleepAnalysisResult> {
+  private static final String LARK = "Жаворонок";
+  private static final String OWL = "Сова";
+  private static final String PIGEON = "Голубь";
 
   @Override
   public SleepAnalysisResult apply(List<SleepSession> sleepSessions) {
-    List<SleepSession> sessionsWithoutSleeplessAndDaySessions =
-        sleepSessions.stream().filter(session -> !isDaySession(session)).toList();
 
-    int owlNight = (int) getTotalOwlNights(sessionsWithoutSleeplessAndDaySessions);
-    int larkNight = (int) getTotalLarkNights(sessionsWithoutSleeplessAndDaySessions);
+
+    List<SleepSession> sessionsWithoutSleeplessAndDaySessions =
+        sleepSessions.stream().filter(session -> !isSleeplessNightOrDaySession(session)).toList();
+
+    int owlNight = getTotalOwlNights(sessionsWithoutSleeplessAndDaySessions);
+    int larkNight = getTotalLarkNights(sessionsWithoutSleeplessAndDaySessions);
     int pigeonNight = sessionsWithoutSleeplessAndDaySessions.size() - owlNight - larkNight;
 
     String sleeperType = getSleeperType(owlNight, larkNight, pigeonNight);
@@ -25,9 +30,9 @@ public class SleepType implements Function<List<SleepSession>, SleepAnalysisResu
     return new SleepAnalysisResult(sleeperType);
   }
 
-  private long getTotalOwlNights(List<SleepSession> sleepSessions) {
+  private int getTotalOwlNights(List<SleepSession> sleepSessions) {
 
-    return sleepSessions.stream().filter(this::isOwlNight).count();
+    return (int) sleepSessions.stream().filter(this::isOwlNight).count();
   }
 
   private boolean isOwlNight(SleepSession sleepSession) {
@@ -44,36 +49,33 @@ public class SleepType implements Function<List<SleepSession>, SleepAnalysisResu
         && sleepSession.end.isAfter(owlNightEnds);
   }
 
-  // с жаворонками делегировал ИИ. Я правильно понимаю, что можно было с Совами поступить также...
-  // ...и использовать только локальное время без даты?
-  private long getTotalLarkNights(List<SleepSession> sleepSessions) {
-    return sleepSessions.stream().filter(this::isLarkNight).count();
+  private int getTotalLarkNights(List<SleepSession> sleepSessions) {
+    return (int) sleepSessions.stream().filter(this::isLarkNight).count();
   }
 
   private boolean isLarkNight(SleepSession sleepSession) {
-    return sleepSession.start.toLocalTime().isBefore(LocalTime.of(22, 0))
+    return !sleepSession.start.toLocalDate().equals(sleepSession.end.toLocalDate())
+            && sleepSession.start.toLocalTime().isBefore(LocalTime.of(22, 0))
         && sleepSession.end.toLocalTime().isBefore(LocalTime.of(7, 0));
   }
 
   private boolean isDaySession(SleepSession session) {
+    LocalTime nightEndsTime6AM = LocalTime.of(6, 0);
     return session.start.toLocalDate().equals(session.end.toLocalDate())
-        && !session.start.toLocalTime().isBefore(LocalTime.of(6, 0));
+        && session.start.toLocalTime().isAfter(nightEndsTime6AM);
   }
 
-  // возможно плохая идея из одного класса делать метод статическим
-  // лучше сделать отдельный класс с одним статическим методом и использовать его метод
-  // в двух?
   private boolean isSleeplessNightOrDaySession(SleepSession sleepSession) {
     return isDaySession(sleepSession) || TotalSleeplessNights.isSleeplessNight(sleepSession);
   }
 
   private String getSleeperType(int owlNight, int larkNight, int pigeonNight) {
     if (owlNight > larkNight && owlNight > pigeonNight) {
-      return "Сова";
+      return OWL;
     } else if (larkNight > owlNight && larkNight > pigeonNight) {
-      return "Жаворонок";
+      return LARK;
     } else {
-      return "Голубь";
+      return PIGEON;
     }
   }
 }
